@@ -1,7 +1,6 @@
 plugins {
     id 'java'
     id 'maven-publish'
-    id "com.jfrog.artifactory" version "3.1.1"
 }
 
 println 'Compiling LibsDisguises via Gradle ver. ' + gradle.gradleVersion
@@ -9,7 +8,7 @@ println 'Compiling LibsDisguises via Gradle ver. ' + gradle.gradleVersion
 sourceCompatibility = '1.7'
 ext.spigotVersion = '1.8.8-R0.1-SNAPSHOT'
 
-ext.disguisesVersion = '8.6.8'
+ext.disguisesVersion = '8.6.8-GM'
 
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 
@@ -27,26 +26,28 @@ repositories {
 
     maven {
         name 'dmulloy2-repo'
-        url 'http://repo.dmulloy2.net/content/groups/public/'
+        url 'https://repo.dmulloy2.net/repository/public/'
     }
 
-    flatDir {
-        dir 'libs'
+    // authlib (com.mojang.authlib), bundled with the 1.8.8 server
+    maven {
+        name 'Mojang'
+        url 'https://libraries.minecraft.net/'
     }
 }
 
 task sourceJar(type: Jar, dependsOn: classes) {
-    classifier = 'sources'
+    archiveClassifier = 'sources'
     from sourceSets.main.allSource
 }
 
 task javadocJar(type: Jar, dependsOn: javadoc) {
-    classifier = 'javadoc'
+    archiveClassifier = 'javadoc'
     from javadoc.destinationDir
 }
 
 jar {
-    baseName "LibsDisguises"
+    archiveBaseName = "LibsDisguises"
 }
 
 artifacts {
@@ -56,10 +57,21 @@ artifacts {
 }
 
 publishing {
+    repositories {
+        // Credentials come from the GitHub Actions environment
+        maven {
+            name = 'GitHubPackages'
+            url = 'https://maven.pkg.github.com/' + (System.getenv('GITHUB_REPOSITORY') ?: 'GameModsBR/LibsDisguises').toLowerCase()
+            credentials {
+                username = System.getenv('GITHUB_ACTOR')
+                password = System.getenv('GITHUB_TOKEN')
+            }
+        }
+    }
     publications {
         mavenJava(MavenPublication) {
-            groupId 'LibsDisguises'
-            artifactId 'LibsDisguises'
+            groupId 'me.libraryaddict.disguises'
+            artifactId 'libsdisguises'
             version disguisesVersion + '-SNAPSHOT'
             from components.java
             artifact sourceJar {
@@ -72,32 +84,9 @@ publishing {
     }
 }
 
-artifactoryPublish.skip = false
-
-artifactory {
-    contextUrl = 'http://localhost:8081/artifactory'
-    publish {
-        repository {
-            repoKey = 'libs-snapshot-local'
-            username = '${artifactory_user}'
-            password = '${artifactory_password}'
-        }
-        defaults {
-            publications('mavenJava')
-        }
-    }
-    resolve {
-        repoKey = 'repo'
-    }
-}
-
-file('libs').mkdirs()
-
-ant.get src: 'http://server.o2gaming.com/downloads/spigot.jar', dest: file('libs'), verbose: false, skipexisting: true
 
 dependencies {
-    compile "org.spigotmc:spigot-api:$project.ext.spigotVersion"
-    compile 'com.comphenix.protocol:ProtocolLib:3.6.5'
-    compile name: 'spigot'
-    testCompile group: 'junit', name: 'junit', version: '4.10'
+    compileOnly "org.spigotmc:spigot-api:$project.ext.spigotVersion"
+    compileOnly 'com.mojang:authlib:1.5.21'
+    compileOnly 'com.comphenix.protocol:ProtocolLib:4.7.0'
 }

@@ -1,0 +1,36 @@
+name: Build LibsDisguises
+on:
+  push:
+    branches:
+      - '1.8'
+  pull_request:
+    branches:
+      - '1.8'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: 8
+          distribution: 'zulu'
+          cache: gradle
+      - name: build
+        run: ./gradlew build --console=plain
+      - name: Upload LibsDisguises jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: LibsDisguises-${{ github.sha }}
+          path: build/libs/LibsDisguises.jar
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish to GitHub Packages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/1.8'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew publish --console=plain

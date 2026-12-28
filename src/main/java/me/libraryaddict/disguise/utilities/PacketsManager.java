@@ -861,7 +861,7 @@ public class PacketsManager {
             public void onPacketReceiving(final PacketEvent event) {
                 if (event.isCancelled())
                     return;
-                if (!(event.getPlayer() instanceof com.comphenix.net.sf.cglib.proxy.Factory)
+                if (!event.isPlayerTemporary()
                         && event.getPlayer().getVehicle() == null) {
                     Disguise disguise = DisguiseAPI.getDisguise(event.getPlayer(), event.getPlayer());
                     // If player is disguised, views self disguises and has a inventory modifier
@@ -1016,7 +1016,7 @@ public class PacketsManager {
             @Override
             public void onPacketSending(PacketEvent event) {
                 // If the inventory is the players inventory
-                if (!(event.getPlayer() instanceof com.comphenix.net.sf.cglib.proxy.Factory)
+                if (!event.isPlayerTemporary()
                         && event.getPlayer().getVehicle() == null && event.getPacket().getIntegers().read(0) == 0) {
                     Disguise disguise = DisguiseAPI.getDisguise(event.getPlayer(), event.getPlayer());
                     // If the player is disguised, views self disguises and is hiding a item.
