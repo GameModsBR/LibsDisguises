@@ -13,7 +13,7 @@ import org.bukkit.Location;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
-import org.bukkit.craftbukkit.v1_11_R1.command.CraftBlockCommandSender;
+import org.bukkit.command.BlockCommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -160,7 +160,7 @@ public class DisguiseRadiusCommand extends DisguiseBaseCommand implements TabCom
             center = ((Player) sender).getLocation();
         }
         else {
-            center = ((CraftBlockCommandSender) sender).getBlock().getLocation().add(0.5, 0, 0.5);
+            center = ((BlockCommandSender) sender).getBlock().getLocation().add(0.5, 0, 0.5);
         }
 
         for (Entity entity : center.getWorld().getNearbyEntities(center, radius, radius, radius)) {

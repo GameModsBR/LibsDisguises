@@ -80,9 +80,6 @@ public abstract class Disguise {
 
     /**
      * Seems I do this method so I can make cleaner constructors on disguises..
-     *
-     * @param newType
-     *            The disguise
      */
     protected void createDisguise() {
         if (getType().getEntityType() == null) {

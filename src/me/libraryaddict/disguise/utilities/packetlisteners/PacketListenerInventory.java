@@ -43,7 +43,7 @@ public class PacketListenerInventory extends PacketAdapter {
         if (player.getName().contains("UNKNOWN[")) // If the player is temporary
             return;
 
-        if (player instanceof com.comphenix.net.sf.cglib.proxy.Factory || player.getVehicle() != null) {
+        if (event.isPlayerTemporary() || player.getVehicle() != null) {
             return;
         }
 
@@ -239,7 +239,7 @@ public class PacketListenerInventory extends PacketAdapter {
         Player player = event.getPlayer();
 
         // If the inventory is the players inventory
-        if (player instanceof com.comphenix.net.sf.cglib.proxy.Factory || player.getVehicle() != null
+        if (event.isPlayerTemporary() || player.getVehicle() != null
                 || event.getPacket().getIntegers().read(0) != 0) {
             return;
         }

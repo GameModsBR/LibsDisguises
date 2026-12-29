@@ -1,0 +1,23 @@
+# Gradle
+.gradle/
+/build/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+/out/
+/bin/
+/target/
+.classpath
+.project
+.settings/
+
+# Local files
+*.log
+/run/
+*.jar
+
+# Gradle wrapper
+!/gradle/wrapper/gradle-wrapper.jar

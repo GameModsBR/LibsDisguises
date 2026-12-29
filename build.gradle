@@ -1,0 +1,113 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+println 'Compiling LibsDisguises via Gradle ver. ' + gradle.gradleVersion
+
+sourceCompatibility = '1.7'
+ext.spigotVersion = '1.11.2-R0.1-SNAPSHOT'
+
+ext.disguisesVersion = '9.3.0-GM'
+
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+
+repositories {
+    mavenCentral()
+
+    maven {
+        name 'Spigot'
+        url 'https://hub.spigotmc.org/nexus/content/groups/public/'
+    }
+
+    maven {
+        url 'https://oss.sonatype.org/content/groups/public/'
+    }
+
+    maven {
+        name 'dmulloy2-repo'
+        url 'https://repo.dmulloy2.net/repository/public/'
+    }
+
+    // authlib (com.mojang.authlib), bundled with the 1.11.2 server
+    maven {
+        name 'Mojang'
+        url 'https://libraries.minecraft.net/'
+    }
+}
+
+// The upstream 9.x layout: sources straight in src/ and the plugin files in the project root
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+        resources {
+            srcDirs = ['.']
+            includes = ['plugin.yml', 'config.yml', 'disguises.yml', 'README.md']
+        }
+    }
+}
+
+processResources {
+    filesMatching('plugin.yml') {
+        filter { line -> line.replace('${project.version}', disguisesVersion) }
+    }
+}
+
+task sourceJar(type: Jar, dependsOn: classes) {
+    archiveClassifier = 'sources'
+    from sourceSets.main.allSource
+}
+
+task javadocJar(type: Jar, dependsOn: javadoc) {
+    archiveClassifier = 'javadoc'
+    from javadoc.destinationDir
+}
+
+jar {
+    archiveBaseName = "LibsDisguises"
+}
+
+artifacts {
+    archives sourceJar
+    archives javadocJar
+    archives jar
+}
+
+publishing {
+    repositories {
+        // Credentials come from the GitHub Actions environment
+        maven {
+            name = 'GitHubPackages'
+            url = 'https://maven.pkg.github.com/' + (System.getenv('GITHUB_REPOSITORY') ?: 'GameModsBR/LibsDisguises').toLowerCase()
+            credentials {
+                username = System.getenv('GITHUB_ACTOR')
+                password = System.getenv('GITHUB_TOKEN')
+            }
+        }
+    }
+    publications {
+        mavenJava(MavenPublication) {
+            groupId 'me.libraryaddict.disguises'
+            artifactId 'libsdisguises'
+            version disguisesVersion + '-SNAPSHOT'
+            from components.java
+            artifact sourceJar {
+                classifier = 'sources'
+            }
+            artifact javadocJar {
+                classifier = 'javadoc'
+            }
+        }
+    }
+}
+
+
+dependencies {
+    compileOnly "org.spigotmc:spigot-api:$project.ext.spigotVersion"
+    compileOnly 'com.mojang:authlib:1.5.21'
+    // Bundled with the 1.11.2 server, but not part of spigot-api
+    compileOnly 'org.apache.commons:commons-lang3:3.5'
+    compileOnly 'com.comphenix.protocol:ProtocolLib:4.7.0'
+}

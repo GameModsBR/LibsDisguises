@@ -472,7 +472,7 @@ public class DisguiseParser {
      * @param args
      * @param permissionMap
      * @return
-     * @throws DisguiseBaseCommand.DisguiseParseException
+     * @throws DisguiseParseException
      * @throws java.lang.IllegalAccessException
      * @throws java.lang.reflect.InvocationTargetException
      */
