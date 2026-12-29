@@ -29,8 +29,16 @@ jobs:
           path: build/libs/LibsDisguises.jar
           if-no-files-found: error
           retention-days: 30
-      - name: Publish to GitHub Packages
+      - name: Publish to GitHub Packages and Nexus
         if: github.event_name == 'push' && github.ref == 'refs/heads/1.11'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew publish --console=plain
+          NEXUS_URL: ${{ secrets.NEXUS_SNAPSHOT }}
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USER }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+        run: |
+          if [ -z "$NEXUS_URL" ]; then
+            echo "::error::Secret NEXUS_SNAPSHOT is not set"
+            exit 1
+          fi
+          ./gradlew publish --console=plain
