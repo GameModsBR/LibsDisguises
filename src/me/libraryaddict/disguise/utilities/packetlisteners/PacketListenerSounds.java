@@ -29,12 +29,6 @@ import me.libraryaddict.disguise.utilities.ReflectionManager;
 
 public class PacketListenerSounds extends PacketAdapter
 {
-    /**
-     * This is a fix for the stupidity that is
-     * "I can't separate the sounds from the sounds the player heard, and the sounds of the entity tracker heard"
-     */
-    private static boolean cancelSound;
-
     public PacketListenerSounds(LibsDisguises plugin)
     {
         super(plugin, ListenerPriority.NORMAL, Server.NAMED_SOUND_EFFECT, Server.ENTITY_STATUS);
@@ -345,14 +339,6 @@ public class PacketListenerSounds extends PacketAdapter
                 if (disSound.getSound(soundType) == null
                         || (disguise.isSelfDisguiseSoundsReplaced() && entity == event.getPlayer()))
                 {
-                    if (disguise.isSelfDisguiseSoundsReplaced() && entity == event.getPlayer())
-                    {
-                        cancelSound = !cancelSound;
-
-                        if (cancelSound)
-                            return;
-                    }
-
                     disSound = DisguiseSound.getType(disguise.getType().name());
 
                     if (disSound != null)
@@ -390,7 +376,7 @@ public class PacketListenerSounds extends PacketAdapter
                             if (disguise.getType() == DisguiseType.BAT)
                                 pitch *= 95F;
 
-                            pitch *= 63;
+                            pitch *= 1.63;
 
                             if (pitch < 0)
                                 pitch = 0;
