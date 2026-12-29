@@ -67,6 +67,17 @@ publishing {
                 password = System.getenv('GITHUB_TOKEN')
             }
         }
+        // The repo is public, so the Nexus address comes from a CI secret and stays out of the code
+        if (System.getenv('NEXUS_URL')) {
+            maven {
+                name = 'Nexus'
+                url = System.getenv('NEXUS_URL')
+                credentials {
+                    username = System.getenv('NEXUS_USERNAME')
+                    password = System.getenv('NEXUS_PASSWORD')
+                }
+            }
+        }
     }
     publications {
         mavenJava(MavenPublication) {
